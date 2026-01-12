@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ice Klub Memory</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #fdfcf9;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.game {
+  width: 320px;
+  text-align: center;
+  position: relative;
+}
+
+h1 {
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+
+p {
+  font-size: 13px;
+  color: #777;
+}
+
+.timer {
+  margin: 10px 0;
+  font-size: 14px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.card {
+  height: 60px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.06);
+  font-size: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.card.back {
+  background: #f2efe9;
+  font-size: 22px;
+}
+
+.card.matched {
+  background: #e8f5e9;
+}
+
+button {
+  margin-top: 14px;
+  padding: 10px 18px;
+  border-radius: 20px;
+  border: none;
+  background: #222;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* FINISH SCREEN */
+.finish {
+  position: absolute;
+  inset: 0;
+  background: rgba(253,252,249,0.96);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.finish img {
+  width: 200px;
+  opacity: 0.08;
+  margin-bottom: 20px;
+}
+
+.finish h2 {
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+
+.finish p {
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+  <h1>ICE KLUB MEMORY</h1>
+  <p>Match the scoops before time melts</p>
+
+  <button id="startBtn">START GAME</button>
+  <div class="timer" id="timer" style="display:none;">⏳ <span id="time">30</span>s</div>
+
+  <div class="grid" id="grid"></div>
+
+  <!-- FINISH SCREEN -->
+  <div class="finish" id="finish">
+    <img src="iceklub-logo.png" alt="Ice Klub Logo">
+    <h2>YAYYYY! FINISHED 🎉</h2>
+    <p>Wanna play again?</p>
+    <button onclick="playAgain()">PLAY AGAIN</button>
+  </div>
+</div>
+
+<script>
+const icons = ["🍓","🍫","🥭","🌰","🍦","🫐"];
+let first, lock, time, timerInterval, matchedCount;
+
+document.getElementById("startBtn").onclick = startGame;
+
+function startGame() {
+  clearInterval(timerInterval);
+
+  document.getElementById("startBtn").style.display = "none";
+  document.getElementById("finish").style.display = "none";
+  document.getElementById("timer").style.display = "block";
+
+  time = 30;
+  matchedCount = 0;
+  first = null;
+  lock = false;
+  document.getElementById("time").innerText = time;
+
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+
+  const cards = [...icons, ...icons].sort(() => 0.5 - Math.random());
+
+  cards.forEach(icon => {
+    const card = document.createElement("div");
+    card.className = "card back";
+    card.dataset.icon = icon;
+    card.textContent = "🍨";
+    card.onclick = () => flip(card);
+    grid.appendChild(card);
+  });
+
+  timerInterval = setInterval(() => {
+    time--;
+    document.getElementById("time").innerText = time;
+    if (time === 0) clearInterval(timerInterval);
+  }, 1000);
+}
+
+function flip(card) {
+  if (lock || card.classList.contains("matched") || !card.classList.contains("back")) return;
+
+  card.classList.remove("back");
+  card.textContent = card.dataset.icon;
+
+  if (!first) {
+    first = card;
+  } else {
+    lock = true;
+    setTimeout(() => {
+      if (first.dataset.icon === card.dataset.icon) {
+        first.classList.add("matched");
+        card.classList.add("matched");
+        matchedCount++;
+        if (matchedCount === icons.length) finishGame();
+      } else {
+        first.classList.add("back");
+        card.classList.add("back");
+        first.textContent = "🍨";
+        card.textContent = "🍨";
+      }
+      first = null;
+      lock = false;
+    }, 600);
+  }
+}
+
+function finishGame() {
+  clearInterval(timerInterval);
+  document.getElementById("finish").style.display = "flex";
+}
+
+function playAgain() {
+  startGame();
+}
+</script>
+
+</body>
+</html>
